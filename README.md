@@ -13,6 +13,12 @@
 For a complete list of published images, see the [list of tags on Docker Hub](https://hub.docker.com/r/mbentley/docker-in-docker/tags/).  For each major release, the specific Docker Enterprise bugfix versions are also available and can be found via Docker Hub.
 
 * `ce`, `latest` ([Dockerfile.ce](./Dockerfile.ce))
+
+### No Longer Actively Built
+
+> [!NOTE]
+> The versions with systemd are still available on Docker Hub but are no longer being updated but the Dockerfiles and supporting files are still here for reference.
+
 * `ce-systemd` ([Dockerfile.ce-systemd](./Dockerfile.ce-systemd))
 * `ce-systemd-ssh` ([Dockerfile.ce-systemd-ssh](./Dockerfile.ce-systemd-ssh))
 
@@ -26,7 +32,7 @@ The images are published to Docker Hub so you do not need to build them unless y
 
 * Docker CE (stable)
 
-  ```
+  ```bash
   docker buildx build \
     --pull \
     --progress plain \
@@ -39,7 +45,7 @@ The images are published to Docker Hub so you do not need to build them unless y
 
 * Docker CE (with systemd)
 
-  ```
+  ```bash
   docker buildx build \
     -f Dockerfile.ce-systemd \
     -t mbentley/docker-in-docker:ce-systemd \
@@ -48,7 +54,7 @@ The images are published to Docker Hub so you do not need to build them unless y
 
 * Docker CE (with systemd + ssh)
 
-  ```
+  ```bash
   docker buildx build \
     -f Dockerfile.ce-systemd-ssh \
     -t mbentley/docker-in-docker:ce-systemd-ssh \
@@ -61,14 +67,14 @@ The images are published to Docker Hub so you do not need to build them unless y
 
 * Docker for Mac installed
 * Must have the following ports available on your host:
-  * `1000` - TCP connection to a single Docker engine (or whatever you specify)
-  * `1001`, `1002`, `1003` - TCP connection to Docker engines for Swarm mode (or whatever you specify)
+    * `1000` - TCP connection to a single Docker engine (or whatever you specify)
+    * `1001`, `1002`, `1003` - TCP connection to Docker engines for Swarm mode (or whatever you specify)
 
 ## Single engine
 
 1. Start engine
 
-    ```
+    ```bash
     docker run -d \
       --init \
       --name docker \
@@ -93,19 +99,19 @@ The images are published to Docker Hub so you do not need to build them unless y
 
 1. Communicate with that engine
 
-    ```
+    ```bash
     docker -H tcp://localhost:1000 info
     ```
 
 1. Check version
 
-    ```
+    ```bash
     docker -H tcp://localhost:1000 version
     ```
 
 1. Destroy the Engine
 
-    ```
+    ```bash
     docker kill docker
     docker rm docker
     docker volume rm docker
@@ -115,7 +121,7 @@ The images are published to Docker Hub so you do not need to build them unless y
 
 1. Create 3 engines
 
-    ```
+    ```bash
     for ENGINE_NUM in {1..3}
     do
       docker run -d \
@@ -143,38 +149,38 @@ The images are published to Docker Hub so you do not need to build them unless y
 
 1. Create a new Swarm
 
-    ```
+    ```bash
     docker -H tcp://localhost:1001 swarm init
     ```
 
 1. Get the worker join token and command
 
-    ```
+    ```bash
     TOKEN=$(docker -H tcp://localhost:1001 swarm join-token worker -q)
     JOIN_COMMAND="swarm join --token ${TOKEN} $(docker container inspect --format='{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' docker1):2377"
     ```
 
 1. Join engine 2
 
-    ```
+    ```bash
     docker -H tcp://localhost:1002 ${JOIN_COMMAND}
     ```
 
 1. Join engine 3
 
-    ```
+    ```bash
     docker -H tcp://localhost:1003 ${JOIN_COMMAND}
     ```
 
 1. Check status
 
-    ```
+    ```bash
     docker -H tcp://localhost:1001 node ls
     ```
 
 1. Destroy Swarm cluster
 
-    ```
+    ```bash
     docker kill docker1 docker2 docker3
     docker rm docker1 docker2 docker3
     docker volume rm docker1 docker2 docker3
