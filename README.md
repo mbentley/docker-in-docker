@@ -17,18 +17,16 @@ For a complete list of published images, see the [list of tags on Docker Hub](ht
 ### No Longer Actively Built
 
 > [!NOTE]
-> The versions with systemd are still available on Docker Hub but are no longer being updated but the Dockerfiles and supporting files are still here for reference.
+> The versions with systemd are still available on Docker Hub but are no longer being updated. Their Dockerfiles have been removed from this repo but are still in the git history.
 
-* `ce-systemd` ([Dockerfile.ce-systemd](./Dockerfile.ce-systemd))
-* `ce-systemd-ssh` ([Dockerfile.ce-systemd-ssh](./Dockerfile.ce-systemd-ssh))
+* `ce-systemd`
+* `ce-systemd-ssh`
 
 ## Build images (optional)
 
 <details><summary>Expand for more details</summary><p>
 
 The images are published to Docker Hub so you do not need to build them unless you want to.
-
-*Note*: the images build on each other.  The `ce` tag is its own build and has no other dependencies other than `ubuntu:20.04`.  The `ce-systemd` tag builds from `ce`.  The `ce-systemd-ssh` tag builds from `ce-systemd`.  So if you want to build `ce-systemd-ssh`, you should first build `ce`, then `ce-systemd`, and finally `ce-systemd-ssh`.  This process is to re-use layers.  I also recommend using `docker build buildx` as just `docker build` fails to re-use some layers that have no changed.
 
 * Docker CE (stable)
 
@@ -43,23 +41,7 @@ The images are published to Docker Hub so you do not need to build them unless y
     .
   ```
 
-* Docker CE (with systemd)
-
-  ```bash
-  docker buildx build \
-    -f Dockerfile.ce-systemd \
-    -t mbentley/docker-in-docker:ce-systemd \
-    .
-  ```
-
-* Docker CE (with systemd + ssh)
-
-  ```bash
-  docker buildx build \
-    -f Dockerfile.ce-systemd-ssh \
-    -t mbentley/docker-in-docker:ce-systemd-ssh \
-    .
-  ```
+  * `APT_REMAP_URL` - optional base URL of an [apt-cacher-ng](https://www.unix-ag.uni-kl.de/~bloch/acng/) instance with a `/docker` -> `https://download.docker.com/linux/debian` remap so the docker apt repo is cached too (e.g. `--build-arg APT_REMAP_URL=http://acng.example.com:3142`); the repo is only pointed at it during the build and is set back to the upstream URL in the image. When unset, the upstream repo is used.
 
 </p></details>
 
