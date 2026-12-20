@@ -12,21 +12,21 @@ ADD --link --chmod=644 https://download.docker.com/linux/debian/gpg /etc/apt/key
 # install docker from the docker apt repo
 #   ca-certificates is installed first since the docker repo is https; the second apt-get update keeps the debian lists
 #   from the first one so only the docker repo is downloaded
-#   APT_REMAP_URL (optional) is the base url of an apt-cacher-ng with a /docker remap so the docker repo is cached
-#   too; the repo is only pointed at it for the install and is set back to upstream so the image doesn't reference it.
-#   when unset, the upstream repo is used
+#   APT_REMAP_URL (optional) is the base url of an apt-cacher-ng with a /docker remap of https://download.docker.com/linux
+#   so the docker repo is cached too; the repo is only pointed at it for the install and is set back to upstream so the
+#   image doesn't reference it. when unset, the upstream repo is used
 ARG APT_REMAP_URL
 RUN DOCKER_REPO="https://download.docker.com/linux/debian" &&\
   apt-get update &&\
   apt-get install -y --no-install-recommends ca-certificates curl iproute2 kmod net-tools procps socat &&\
   echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] ${DOCKER_REPO} $(. /etc/os-release && echo "$VERSION_CODENAME") stable" > /etc/apt/sources.list.d/docker.list &&\
   if [ -n "${APT_REMAP_URL}" ]; then\
-    sed -i "s#${DOCKER_REPO}#${APT_REMAP_URL}/docker#" /etc/apt/sources.list.d/docker.list;\
+    sed -i "s#${DOCKER_REPO}#${APT_REMAP_URL}/docker/debian#" /etc/apt/sources.list.d/docker.list;\
   fi &&\
   apt-get update &&\
   apt-get install -y --no-install-recommends docker-ce docker-compose-plugin &&\
   if [ -n "${APT_REMAP_URL}" ]; then\
-    sed -i "s#${APT_REMAP_URL}/docker#${DOCKER_REPO}#" /etc/apt/sources.list.d/docker.list;\
+    sed -i "s#${APT_REMAP_URL}/docker/debian#${DOCKER_REPO}#" /etc/apt/sources.list.d/docker.list;\
   fi &&\
   rm -rf /var/lib/apt/lists/*
 

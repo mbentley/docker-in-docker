@@ -41,7 +41,7 @@ The images are published to Docker Hub so you do not need to build them unless y
     .
   ```
 
-  * `APT_REMAP_URL` - optional base URL of an [apt-cacher-ng](https://www.unix-ag.uni-kl.de/~bloch/acng/) instance with a `/docker` -> `https://download.docker.com/linux/debian` remap so the docker apt repo is cached too (e.g. `--build-arg APT_REMAP_URL=http://acng.example.com:3142`); the repo is only pointed at it during the build and is set back to the upstream URL in the image. When unset, the upstream repo is used.
+  * `APT_REMAP_URL` - optional base URL of an [apt-cacher-ng](https://www.unix-ag.uni-kl.de/~bloch/acng/) instance with a `/docker` -> `https://download.docker.com/linux` remap so the docker apt repo is cached too (e.g. `--build-arg APT_REMAP_URL=http://acng.example.com:3142`); the repo is only pointed at it during the build and is set back to the upstream URL in the image. When unset, the upstream repo is used.
 
 </p></details>
 
